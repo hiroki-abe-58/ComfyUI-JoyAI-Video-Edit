@@ -132,6 +132,17 @@ def test_result_schema():
             P.validate_result({**r, **bad}, j)
 
 
+def test_reference_descriptor_is_bounded_and_cannot_select_a_path():
+    ref = {"height": 96, "width": 64, "sha256": "a" * 64}
+    assert P.validate_job(job(reference=ref))["reference"] == ref
+    for bad in ({"height": True}, {"width": 4097}, {"height": 0}, {"sha256": "x"}, {"path": "../input.u8"}):
+        with pytest.raises(P.ProtocolError):
+            P.validate_job(job(reference={**ref, **bad}))
+    for bad in ([], "reference.u8", True):
+        with pytest.raises(P.ProtocolError):
+            P.validate_job(job(reference=bad))
+
+
 def test_protocol_module_is_the_runtime_file():
     from pathlib import Path
 

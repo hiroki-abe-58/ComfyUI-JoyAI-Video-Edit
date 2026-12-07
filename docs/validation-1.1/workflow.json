@@ -1,0 +1,81 @@
+{
+  "8": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        1
+      ]
+    }
+  },
+  "2": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "JoyAIVideoEdit",
+    "inputs": {
+      "seed": 42,
+      "images": [
+        "2",
+        0
+      ],
+      "runtime": [
+        "3",
+        0
+      ],
+      "reference_image": [
+        "7",
+        0
+      ],
+      "prompt": "Replace the man on the left in the black T-shirt with the yellow cartoon character from the reference image. Preserve his movements and keep the other people, table and background unchanged."
+    }
+  },
+  "6": {
+    "class_type": "JoyAIUnload",
+    "inputs": {
+      "trigger": [
+        "4",
+        1
+      ],
+      "runtime": [
+        "3",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "JoyAIRuntimeLoader",
+    "inputs": {
+      "idle_unload_minutes": 15,
+      "runtime": "joyai-11-rtx5090"
+    }
+  },
+  "5": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "4",
+        0
+      ],
+      "filename_prefix": "joyai11_reference"
+    }
+  },
+  "7": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "upstream_nailong.png"
+    }
+  },
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "upstream_first48_rgb.mov"
+    }
+  }
+}

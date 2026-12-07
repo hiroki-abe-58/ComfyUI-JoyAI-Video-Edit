@@ -82,7 +82,7 @@ class JoyAIRuntimeLoader(io.ComfyNode):
             category=CATEGORY,
             description=(
                 "Starts the JoyAI-Video-Edit worker of an administrator-registered runtime (WSL2) and loads the model once "
-                "(DiT 0811 FP8 + MiMo-VL text encoder, RTX 5090 profile). The first start compiles kernels and can take "
+                "(configured DiT checkpoint in FP8 + MiMo-VL text encoder, RTX 5090 profile). The first start compiles kernels and can take "
                 "10+ minutes; later starts use the cache. The worker stays loaded until Unload, idle timeout or ComfyUI exit."
             ),
             inputs=[
@@ -134,7 +134,9 @@ class JoyAIVideoEdit(io.ComfyNode):
             description=(
                 "Edits a landscape video (IMAGE batch, RGB, width >= height, up to 600 frames) with a text instruction using "
                 "JoyAI-Video-Edit's streaming model in 8-frame chunks. v0.1 runs only the verified profile: 840x480 session, "
-                "2 steps, 8 temporal ids, no reference image. Output = one frame per input frame at 840x480; inputs are "
+                "2 steps, 8 temporal ids. An optional single RGB reference image is passed to the upstream session. "
+                "Reference-image quality and checkpoint compatibility require separate hardware validation. "
+                "Output = one frame per input frame at 840x480; inputs are "
                 "resized like the upstream server (bicubic, no crop). Not bitwise repeatable."
             ),
             inputs=[
@@ -142,12 +144,13 @@ class JoyAIVideoEdit(io.ComfyNode):
                 io.Image.Input("images", tooltip=f"Video frames, RGB, 1..{P.MAX_FRAMES} frames"),
                 io.String.Input("prompt", multiline=True, default="", tooltip="Edit instruction (raw prompt; prompt enhancement is not used)"),
                 io.Int.Input("seed", default=42, min=P.SEED_RANGE[0], max=P.SEED_RANGE[1], control_after_generate=False),
+                io.Image.Input("reference_image", optional=True, tooltip="One RGB reference image (batch size 1), sides 64..4096"),
             ],
             outputs=[io.Image.Output(display_name="images"), io.String.Output(display_name="report")],
         )
 
     @classmethod
-    def execute(cls, runtime, images, prompt, seed) -> io.NodeOutput:
+    def execute(cls, runtime, images, prompt, seed, reference_image=None) -> io.NodeOutput:
         import comfy.utils
 
         if not isinstance(runtime, dict) or "runtime_id" not in runtime:
@@ -157,9 +160,12 @@ class JoyAIVideoEdit(io.ComfyNode):
             n, h, w = validate_images(images, max_frames=rt.max_frames)
             prompt = validate_prompt(prompt)
             require_landscape(h, w)
+            if reference_image is not None:
+                validate_images(reference_image, max_frames=1, what="reference_image")
         except InputError as exc:
             raise ValueError(str(exc)) from None
         frames = images_to_u8(images)
+        reference = images_to_u8(reference_image)[0] if reference_image is not None else None
         bar = comfy.utils.ProgressBar(n)
         try:
             result, out = MANAGER.edit(
@@ -170,6 +176,7 @@ class JoyAIVideoEdit(io.ComfyNode):
                 steps=V01_STEPS,
                 temporal_ids=V01_TEMPORAL_IDS,
                 orientation="landscape",
+                reference=reference,
                 interrupted=_interrupted,
                 on_progress=lambda done, total: bar.update_absolute(done, total),
             )
@@ -184,6 +191,7 @@ class JoyAIVideoEdit(io.ComfyNode):
             "frames_in": n,
             "frames_out": int(out.shape[0]),
             "input_size": [h, w],
+            "reference_image": reference is not None,
             "output_size": [int(out.shape[1]), int(out.shape[2])],
             "profile": {"num_inference_steps": V01_STEPS, "max_temporal_ids": V01_TEMPORAL_IDS, "orientation": "landscape"},
             "worker": result.get("worker"),

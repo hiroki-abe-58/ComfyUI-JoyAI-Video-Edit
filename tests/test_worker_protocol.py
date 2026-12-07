@@ -140,6 +140,41 @@ def test_edit_happy_path(w):
     assert res["type"] == "result"
 
 
+@pytest.mark.parametrize("damage", [None, "missing", "short", "oversize", "hash", "symlink"])
+def test_reference_file_verified_before_acceptance(w, damage):
+    ref = frames(1, 96, 64)
+    path = w.job(reference={"height": 96, "width": 64, "sha256": hashlib.sha256(ref.tobytes()).hexdigest()})
+    data = ref.tobytes()
+    if damage != "missing":
+        if damage == "short":
+            data = data[:-1]
+        elif damage == "hash":
+            data = bytes([data[0] ^ 1]) + data[1:]
+        elif damage == "oversize":
+            data += b"x"
+        if damage == "symlink":
+            target = w.root / "external-reference.u8"
+            target.write_bytes(data)
+            try:
+                (path.parent / "reference.u8").symlink_to(target)
+            except OSError as exc:
+                pytest.skip(f"symlink creation unavailable: {exc}")
+        else:
+            (path.parent / "reference.u8").write_bytes(data)
+    rid = w.rid()
+    w.send({"v": 1, "type": "edit", "request_id": rid, "job": str(path)})
+    first = w.until(lambda m: m.get("request_id") == rid)
+    if damage:
+        assert first["type"] == "error" and not first["fatal"]
+        assert not (path.parent / "output.u8").exists()
+    else:
+        assert first["type"] == "accepted"
+        assert w.until(lambda m: m.get("request_id") == rid and m["type"] in ("result", "error"))["type"] == "result"
+        engine = json.loads((path.parent / "result.json").read_text())["engine"]
+        assert engine["reference_shape"] == [96, 64, 3]
+        assert engine["reference_sha256"] == hashlib.sha256(data).hexdigest()
+
+
 @pytest.mark.parametrize(
     "envelope",
     [

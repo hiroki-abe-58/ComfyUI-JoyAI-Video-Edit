@@ -64,7 +64,7 @@ def new_dir(rt: Runtime, kind: str) -> tuple[str, Path]:
 
 
 def child(job_dir: Path, name: str) -> Path:
-    if name not in (P.JOB_FILE, P.INPUT_FILE, P.OUTPUT_FILE, P.RESULT_FILE, P.CANCEL_FILE, OWNER_FILE):
+    if name not in (P.JOB_FILE, P.INPUT_FILE, P.REFERENCE_FILE, P.OUTPUT_FILE, P.RESULT_FILE, P.CANCEL_FILE, OWNER_FILE):
         raise JobFilesError(f"unexpected job file name {name!r}")
     return job_dir / name
 

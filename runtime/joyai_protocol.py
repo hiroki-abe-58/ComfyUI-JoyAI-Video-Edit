@@ -45,6 +45,7 @@ ORIENTATIONS = ("landscape",)  # portrait sessions were never run
 
 JOB_FILE = "job.json"
 INPUT_FILE = "input.u8"
+REFERENCE_FILE = "reference.u8"
 OUTPUT_FILE = "output.u8"
 RESULT_FILE = "result.json"
 CANCEL_FILE = "CANCEL"
@@ -120,8 +121,13 @@ def validate_job(job) -> dict:
     _int(job, "max_temporal_ids", *TEMPORAL_IDS_RANGE)
     if job.get("orientation") not in ORIENTATIONS:
         raise ProtocolError(f"orientation must be one of {ORIENTATIONS}")
-    if job.get("reference") is not None:
-        raise ProtocolError("reference images are not supported in v0.1")
+    ref = job.get("reference")
+    if ref is not None:
+        if not isinstance(ref, dict) or set(ref) != {"height", "width", "sha256"}:
+            raise ProtocolError("reference must contain exactly height, width and sha256")
+        _int(ref, "height", MIN_SIDE, MAX_SIDE)
+        _int(ref, "width", MIN_SIDE, MAX_SIDE)
+        _sha(ref, "sha256")
     return job
 
 

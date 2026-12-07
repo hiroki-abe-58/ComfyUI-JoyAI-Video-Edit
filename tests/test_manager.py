@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import hashlib
 import time
 
 import numpy as np
@@ -53,6 +54,22 @@ def test_unverified_profile_is_refused_before_the_worker(manager, make_rt, kw):
 def test_edit_without_load_is_refused(manager, make_rt):
     with pytest.raises(M.WorkerError, match="not loaded"):
         edit(manager, make_rt(), frames(1))
+
+
+def test_reference_roundtrip_and_cleanup(manager, make_rt):
+    from joyai_comfy.jobs import jobs_root
+
+    rt = make_rt()
+    manager.load(rt)
+    ref = frames(1, 96, 64)[0]
+    res, _ = edit(manager, rt, frames(2), reference=ref)
+    assert res["engine"]["reference_sha256"] == hashlib.sha256(ref.tobytes()).hexdigest()
+    assert not list(jobs_root(rt).glob("job-*"))
+    assert edit(manager, rt, frames(2))[0]["engine"]["reference_image"] is False
+    for bad in (frames(2), ref.astype(np.float32), ref[:, ::-1], np.zeros((63, 64, 3), dtype=np.uint8)):
+        with pytest.raises(ValueError, match="reference"):
+            edit(manager, rt, frames(2), reference=bad)
+    assert manager.state == M.READY
 
 
 def test_identity_change_restarts(manager, make_rt):
@@ -190,6 +207,25 @@ def test_admission_refuses_start(manager, make_rt, monkeypatch):
     with pytest.raises(M.AdmissionRefused, match="needs 65.0 GiB of commit headroom"):
         manager.load(rt)
     assert manager._worker is None
+
+
+def test_reference_memory_can_refuse_job_before_files_are_created(manager, make_rt, monkeypatch):
+    from joyai_comfy.jobs import jobs_root
+
+    rt = make_rt(memory_guard={"enabled": True})
+    state = {"commit": 20.0}
+    monkeypatch.setattr(memory, "snapshot", snap_of(state))
+    manager.load(rt)
+    f = frames(1, 64, 96)
+    ref = np.zeros((1024, 1024, 3), dtype=np.uint8)
+    baseline = memory.job_estimate_gib(1, 64, 96, rt.height, rt.width)
+    extra = 4 * ref.nbytes / 1024**3
+    state["commit"] = 90 - rt.memory_guard["margin_gib"] - rt.memory_guard["job_factor"] * (baseline + extra / 2)
+    with pytest.raises(M.AdmissionRefused):
+        edit(manager, rt, f, reference=ref)
+    assert not list(jobs_root(rt).glob("job-*"))
+    assert manager.state == M.READY
+    assert edit(manager, rt, f)[0]["engine"]["reference_image"] is False
 
 
 def test_admission_refuses_unmeasurable(manager, make_rt, monkeypatch):

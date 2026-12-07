@@ -1,0 +1,328 @@
+{
+  "executed_utc": "2026-12-07T15:33:36Z",
+  "status": "success",
+  "integration_runtime_commit": "9544653abeab2594139aa6e8f2956ecf1a94c165",
+  "runtime": {
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "python": "3.10.21",
+    "gpu": "name, driver_version, memory.total [MiB], memory.used [MiB]\nNVIDIA GeForce RTX 5090, 610.88, 32607 MiB, 1263 MiB",
+    "upstream_commit": "ca17e1d1030f454cb98b0ed549b4d31a60139ceb",
+    "upstream_status": "",
+    "versions": {
+      "torch": "2.9.1+cu128",
+      "transformers": "4.57.6",
+      "diffusers": "0.36.0",
+      "accelerate": "1.10.1",
+      "safetensors": "0.8.0",
+      "sageattention": "2.2.0"
+    },
+    "cuda": "12.8",
+    "cuda_available": true
+  },
+  "checkpoint": {
+    "revision": "a70fc34d8dd8609cb25f458b2f48bb48b3c2fac6",
+    "filename": "joyai_video_edit_dit_1101_face++.pth",
+    "bytes": 32527642399,
+    "sha256": "6671c85b641195cb2adbab7db4514297d41118a2a186b021a67c7063fea78da6",
+    "verified_on_windows_and_wsl": true
+  },
+  "input": {
+    "provenance": "Public jd-opensource/JoyAI-Video-Edit repository assets, pinned existing checkout; no private user media.",
+    "source_path": "assets/input.mp4",
+    "source_sha256": "60cd9d8eb2edd42341498f98485fc6b8926ee3fbb82be87838399f2edead4646",
+    "reference_path": "deploy/rv2v_reference/nailong.png",
+    "reference_sha256": "d1a609f8c0fc7db1c3798857a6d55615925305abcdc1b6fc876b0e3a0816a931",
+    "clip": "upstream_first48_rgb.mov",
+    "clip_sha256": "d60adfc88e8bd3d4e1769a5cbe232a8fc53cf056320f3a2c68b68ba3d0600d84",
+    "decoded_rgb_sha256": "92dc55bee3ad3614422cc5f57ca186ad14ea4e38dd151e3f0d7c2e0e73bc4c9e",
+    "frames": 48,
+    "fps": "24/1",
+    "width": 1280,
+    "height": 720,
+    "transform": "First 48 decoded RGB frames, losslessly encoded as PNG-in-MOV; source audio omitted.",
+    "prompt": "Replace the man on the left in the black T-shirt with the yellow cartoon character from the reference image. Preserve his movements and keep the other people, table and background unchanged.",
+    "seed": 42
+  },
+  "whole_workflow_seconds": 79.99,
+  "report": {
+    "frames_in": 48,
+    "frames_out": 48,
+    "input_size": [
+      720,
+      1280
+    ],
+    "reference_image": true,
+    "output_size": [
+      480,
+      840
+    ],
+    "profile": {
+      "num_inference_steps": 2,
+      "max_temporal_ids": 8,
+      "orientation": "landscape"
+    },
+    "engine": {
+      "engine": "joyai",
+      "session_size": [
+        480,
+        840
+      ],
+      "orientation": "landscape",
+      "session_seconds": 4.797,
+      "first_output_seconds": 3.004,
+      "chunks": 7,
+      "attention_backend": "sage",
+      "graph_runners_before": 1,
+      "graph_runners_after": 1,
+      "graph_capture_failures": {},
+      "jobs_in_engine": 1,
+      "settings": {
+        "num_inference_steps": 2,
+        "seed": 42,
+        "max_temporal_ids": 8,
+        "freeze_kv_on_static": false,
+        "lossless_output": true,
+        "max_inflight_chunks": 2
+      },
+      "reference_image": true,
+      "cuda_allocated_bytes": 20957138944,
+      "cuda_reserved_bytes": 26440892416,
+      "cuda_max_allocated_bytes": 24638654976
+    }
+  },
+  "worker": {
+    "worker_load_seconds": 69.823,
+    "input_read_seconds": 0.636,
+    "output_write_seconds": 0.301,
+    "job_seconds": 5.741,
+    "VmHWM": 31492993024,
+    "VmRSS": 30258925568
+  },
+  "unload": {
+    "unloaded": true,
+    "commit_gib_before": 74.648,
+    "commit_gib_after": 49.266,
+    "commit_limit_gib": 111.391
+  },
+  "clean_worker_exit": true,
+  "metrics": {
+    "status": "success",
+    "sample_count": 29,
+    "metrics_scope": "5-second nominal samples; peaks are observed lower bounds, not continuous maxima. GPU includes other host users.",
+    "sampled_peak_commit_gib": 71.197,
+    "sampled_peak_commit_pct": 63.917,
+    "sampled_commit_limit_gib_range": [
+      111.391,
+      111.391
+    ],
+    "sampled_min_available_gib": 18.081,
+    "sampled_peak_gpu_used_mib": 24461,
+    "sampled_peak_worker_rss_kib": 29948092,
+    "output_files": [
+      {
+        "name": "joyai11_reference_00001_.png",
+        "sha256": "b84f772c547fddd11b28a14a8ca7abdd4033f72bc4e7ee61244532558d804f7b"
+      },
+      {
+        "name": "joyai11_reference_00002_.png",
+        "sha256": "1a37ce1b7920e13267ce57ed6276d03b603f193eeb60fadcd01ca0c167132d18"
+      },
+      {
+        "name": "joyai11_reference_00003_.png",
+        "sha256": "ade1f7a4442111a8f2a9f2fdef41d9ebdc5c07def42e43bec4152bf02494b4b0"
+      },
+      {
+        "name": "joyai11_reference_00004_.png",
+        "sha256": "2466d73e93a0e201377e6b8b4db9c5a6dd9f06df9f87f0253e1ba626bdb05bf1"
+      },
+      {
+        "name": "joyai11_reference_00005_.png",
+        "sha256": "d9ed87c0e063a6fec05aa86a7491c5a3dba4a7b420de92ecf363d44a45a0afb3"
+      },
+      {
+        "name": "joyai11_reference_00006_.png",
+        "sha256": "73e1f8d1e72ac00f46afa06be74846fd156e6801c1dbe804e46ae36346b18142"
+      },
+      {
+        "name": "joyai11_reference_00007_.png",
+        "sha256": "2eb6a6ddb28d3e678ac06e80996bec6bc6af32b27931f291624515112b4aa037"
+      },
+      {
+        "name": "joyai11_reference_00008_.png",
+        "sha256": "e8237b00b95ff2713c28594158fae9870a1e679db1d3a44f58b697f11111a565"
+      },
+      {
+        "name": "joyai11_reference_00009_.png",
+        "sha256": "948f9feb83566e91a0bf3746e81e8bbcc3a9ced7008d65eb05b51450b58bbcba"
+      },
+      {
+        "name": "joyai11_reference_00010_.png",
+        "sha256": "5290b2e7788678cb9e60f99c2b5078418ffe55638942560ccedc7c46c093486d"
+      },
+      {
+        "name": "joyai11_reference_00011_.png",
+        "sha256": "dc510993e109063b244bcc8db672f83dddf0ffe5776749ef4955634eb84f0277"
+      },
+      {
+        "name": "joyai11_reference_00012_.png",
+        "sha256": "f9d90bf97abd82cbc0826ba6ff1b3c0429166df21e73364a9d335c2580b8b108"
+      },
+      {
+        "name": "joyai11_reference_00013_.png",
+        "sha256": "6abd8584be4b2b8f013f2dc9ad1beb2e8eaa81a9df6a0bd7c3cb6c71b30c15ab"
+      },
+      {
+        "name": "joyai11_reference_00014_.png",
+        "sha256": "45f98fcf2b28c0d00517d5f62d45e50cad11b4d2430bcf077533c973388a39da"
+      },
+      {
+        "name": "joyai11_reference_00015_.png",
+        "sha256": "4b1c0f3ce689326cbcfc616178cebb732e38f22cb8c6d304782853040aab2942"
+      },
+      {
+        "name": "joyai11_reference_00016_.png",
+        "sha256": "fbd13c193c40982e11d52e6ab95b14fc76b39a5f783147b45b8be6ba1bfc7bd7"
+      },
+      {
+        "name": "joyai11_reference_00017_.png",
+        "sha256": "be0224421ba13456bc16c380309617bda7f83f1c4c3697aab5c0ba5f8f136709"
+      },
+      {
+        "name": "joyai11_reference_00018_.png",
+        "sha256": "835e01216cc94dc3da3de3d50ea3a7a3a2b60535acc991227d76a9b39ddd46d8"
+      },
+      {
+        "name": "joyai11_reference_00019_.png",
+        "sha256": "96410035d08c2b4493507233075d7c387c3b2c4a851a415039b1cb159877dfb1"
+      },
+      {
+        "name": "joyai11_reference_00020_.png",
+        "sha256": "9142bd491d058edf41b84f111b622f2ca3336dad3fd21589230f3eae5b02e0ce"
+      },
+      {
+        "name": "joyai11_reference_00021_.png",
+        "sha256": "e97a2b99b3dc47b0e7d6ecc0cb13903c3214982c7c7e2b28532d72c0b9209d51"
+      },
+      {
+        "name": "joyai11_reference_00022_.png",
+        "sha256": "161f805ca827c07fc7724b2e10274b00f5dd3ddd14a741f2742ea2ef67e98fc5"
+      },
+      {
+        "name": "joyai11_reference_00023_.png",
+        "sha256": "82bae62ef3832707f9d8f6b6e9749eb76bb411b3a344692debdc09dac8ce42a3"
+      },
+      {
+        "name": "joyai11_reference_00024_.png",
+        "sha256": "a4d3f327351742f17559e30b832c452227ea1672a1533e9a93c394d18577b52a"
+      },
+      {
+        "name": "joyai11_reference_00025_.png",
+        "sha256": "984bef87d8b95e951fc4dea45d04624343b3531c3c7e876e866510e420a33e45"
+      },
+      {
+        "name": "joyai11_reference_00026_.png",
+        "sha256": "9f0c5a4dc9fe32d44bff09bf149d0cdb254964616bcfa7c8288b384d1db43309"
+      },
+      {
+        "name": "joyai11_reference_00027_.png",
+        "sha256": "79d3308e2d2a86853500469d898b1c03dbb4fecfec47955f4ca1d59b7be81b8c"
+      },
+      {
+        "name": "joyai11_reference_00028_.png",
+        "sha256": "187309d5b18476d12bcd911913b805ba716b75d5636a568ebd26a70a4cf65891"
+      },
+      {
+        "name": "joyai11_reference_00029_.png",
+        "sha256": "662a97c9d738a7194be5318e9f9d69a42b179746cc3ab4f6dadad9cafcbe87a3"
+      },
+      {
+        "name": "joyai11_reference_00030_.png",
+        "sha256": "fa28209efba5c37890fa5848f966127c4ab802f8348f957e4f1779a7de2479e5"
+      },
+      {
+        "name": "joyai11_reference_00031_.png",
+        "sha256": "de761f69ea91320cc5faed5c2a05a75e535ac98cf1994c6c1b7e9a9209849ca8"
+      },
+      {
+        "name": "joyai11_reference_00032_.png",
+        "sha256": "56d619c2e29728b2956d4abe7a5979394c07498ceb76aee23996937a36a26a44"
+      },
+      {
+        "name": "joyai11_reference_00033_.png",
+        "sha256": "2db22f62479906e3e6cb2179c6e2d2c78c1c01792ae32bb31449c757ac17390b"
+      },
+      {
+        "name": "joyai11_reference_00034_.png",
+        "sha256": "b482b8d53734c386877c96d5c73f0c7a904e6dcfd0d0b01c4cce19a24912f404"
+      },
+      {
+        "name": "joyai11_reference_00035_.png",
+        "sha256": "937d5b22cdb919ad183a3e21f9a690523d020753f723200dad581947c9ff75b3"
+      },
+      {
+        "name": "joyai11_reference_00036_.png",
+        "sha256": "ff27743f5e0fe4578d8bfe8b4613fa0500cb1091514e8e52bc8fbdac2a1cc978"
+      },
+      {
+        "name": "joyai11_reference_00037_.png",
+        "sha256": "db77a481ed611321962b63d734c7a0bddc54e661caca5a2dea0b67f2de8c0b9c"
+      },
+      {
+        "name": "joyai11_reference_00038_.png",
+        "sha256": "4f4ebadf3977b35692f56b97ceb624bd1924d6c3444840ee26623106549f1814"
+      },
+      {
+        "name": "joyai11_reference_00039_.png",
+        "sha256": "f80726b6806c0e3df5aceb2ede8b067dbeb575952fb1596a3135c2048fe43adf"
+      },
+      {
+        "name": "joyai11_reference_00040_.png",
+        "sha256": "353ca518a719bfcbe2a9a336644d96376fd6acc8b2ba7916420ff10ffee52146"
+      },
+      {
+        "name": "joyai11_reference_00041_.png",
+        "sha256": "ec3eff029949d81ea7f6eaff056b4851592553128e9bc0ba3d1dd509f81297e6"
+      },
+      {
+        "name": "joyai11_reference_00042_.png",
+        "sha256": "8c39b2e1b56fabe14322afbd884eac35fd93c60903ae2d3ed2013ae62e331ef9"
+      },
+      {
+        "name": "joyai11_reference_00043_.png",
+        "sha256": "49c9d6cd697c95c8deeca068650f495faf7a21f412ecb8a67d3248eb1e102f87"
+      },
+      {
+        "name": "joyai11_reference_00044_.png",
+        "sha256": "8a17b52025e5ddd22d67387b8ec68beac36e5a38456ac77dd60084063a423514"
+      },
+      {
+        "name": "joyai11_reference_00045_.png",
+        "sha256": "4adec9708eb232cecb3e0799ca670e0c5fe917ba8f4a399f0a6d750d11b3e0bc"
+      },
+      {
+        "name": "joyai11_reference_00046_.png",
+        "sha256": "0235454248d77ab17ca66b9b1f0334f3f95e578c9fafae8d73541c7fd5d83c26"
+      },
+      {
+        "name": "joyai11_reference_00047_.png",
+        "sha256": "ba165eb2af1a9631b47ad773ebf77a406b6a1312e198558ee5764e163635627a"
+      },
+      {
+        "name": "joyai11_reference_00048_.png",
+        "sha256": "efb683eca057e6dd799e24f3c5ca6696aada3bf24e5731b370d23b77c57956cc"
+      }
+    ],
+    "visual_assessment": "Frames 1,24,48 inspected: yellow cartoon replacement, broad scene/hand positions retained; reference identity not faithful, surrounding faces stylized. No quantitative motion or human quality evaluation.",
+    "preview": {
+      "name": "joyai11-reference-preview.mp4",
+      "sha256": "abe2884d4b9c40d3e57fb377b99d7a80ce63ec480e27fbbfd30f3c785a21fd7e",
+      "frames": 48,
+      "fps": 24,
+      "note": "Lossy H.264 viewing copy; original evidence is RGB PNG frames."
+    },
+    "highest_observed_commit_gib_including_node_snapshots": 74.648
+  },
+  "raw_output_sha256": "2c8e57ffa6e14a7d7ae210607a66870a28a5ef1bda6cd76cedbaed22403dfd76",
+  "scope": "Existing low-host-RAM integration; pinned ca17e1d runtime; one short case. Not separate upstream loader PR validation.",
+  "ai_assistance": "Codex implementation/testing/report; independent agent code review; AI inspection of sampled output frames."
+}

@@ -72,4 +72,11 @@ class FakeEngine:
             if (i + 1) % 8 == 0 or i + 1 == n:
                 on_progress(i + 1, (i + 8) // 8)
         self.jobs += 1
-        return out, {"engine": "fake", "session_size": [oh, ow], "orientation": orientation}
+        return out, {
+            "engine": "fake",
+            "session_size": [oh, ow],
+            "orientation": orientation,
+            "reference_image": ref is not None,
+            "reference_shape": list(ref.shape) if ref is not None else None,
+            "reference_sha256": hashlib.sha256(ref.tobytes()).hexdigest() if ref is not None else None,
+        }

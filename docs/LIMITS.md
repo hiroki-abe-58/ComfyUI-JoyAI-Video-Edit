@@ -1,9 +1,15 @@
 # Limits (v0.1)
 
 - Verified only on Windows 11 + WSL2 + RTX 5090 32 GB with the fixed v0.1 profile: 840x480 landscape session, 2 steps,
-  8 temporal ids, raw prompts, no reference image, no prompt enhancement, gates off. The node exposes nothing else;
+  8 temporal ids, raw prompts, no reference image, no prompt enhancement, gates off. An optional reference image
+  is now exposed. A separate [1.1 reference-image smoke test](VALIDATION_1_1.md) completed 48 frames on RTX 5090;
+  reference identity was imperfect and surrounding people were stylized. Other generation settings remain fixed;
   taller-than-wide input is refused.
 - Up to 600 frames per job (the upstream server starts a new session every 600 frames; not replicated).
+- Optional `reference_image`: exactly one RGB IMAGE, floating point in 0..1, each side 64..4096. Connect a core
+  Load Image node; portrait references are allowed independently of the landscape video. Transport uses a fixed
+  job-local file with exact byte-size and SHA-256 checks. An unconnected input preserves the text-only workflow.
+  Model-free tests check transport, not character replacement quality. GPU harness: add `--reference file.png`.
 - Not bitwise repeatable, also with the same seed (upstream samples part of the latent from the process-wide CUDA
   random state, not reset per job; asynchronous workers and SageAttention / FP8 fast-accumulation kernels add
   variation). Typical frame differences between two runs: ~1.1-1.3 (synthetic scene) and ~3.9-4.2 (upstream example,
@@ -24,5 +30,5 @@
 - First start compiles kernels (about 14 min without a cache on the test machine); later starts load in about 80 s.
 - Cancelling during the model load or the first-frame initialisation takes effect only after that step.
 - The Edit node's report is an output string (and in /history); connect a Preview Any node to see it.
-- Not verified: portrait sessions, reference images, other step counts / temporal ids, > 600 frames, the CUDA OOM
+- Not verified: portrait sessions, general reference-identity/motion quality, other step counts / temporal ids, > 600 frames, the CUDA OOM
   path, other GPUs, Linux hosts.
