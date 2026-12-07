@@ -637,6 +637,7 @@ class Manager:
         steps: int,
         temporal_ids: int,
         orientation: str,
+        reference: np.ndarray | None = None,
         interrupted: Callable[[], bool] = lambda: False,
         on_progress: Callable[[int, int], None] | None = None,
         timeout_s: float | None = None,
@@ -649,10 +650,19 @@ class Manager:
                 why = (w.bye or {}).get("reason", "process ended")
                 self._discard(f"worker had exited ({why})", error=True)
                 raise WorkerError(f"worker stopped unexpectedly ({why}); run the JoyAI Runtime node again")
+            if reference is not None:
+                if (
+                    reference.ndim != 3 or reference.shape[-1] != 3 or reference.dtype != np.uint8
+                    or not reference.flags["C_CONTIGUOUS"]
+                    or not all(P.MIN_SIDE <= side <= P.MAX_SIDE for side in reference.shape[:2])
+                ):
+                    raise ValueError("reference must be one C-contiguous uint8 RGB image with sides in 64..4096")
             self._cancel_idle()
             n, h, wd = (int(x) for x in frames.shape[:3])
             out_h, out_w = (rt.width, rt.height) if orientation == "portrait" else (rt.height, rt.width)
             est = memory.job_estimate_gib(n, h, wd, out_h, out_w)
+            if reference is not None:
+                est += 4 * reference.nbytes / (1024**3)  # host copies; admission still applies the configured job factor
             snap = memory.snapshot()
             ok, why = memory.check_admission(snap, rt.memory_guard, rt.memory_guard["job_factor"] * est, start=False)
             self._note("admission_job", ok=ok, estimate_gib=round(est, 2), commit_gib=snap.get("commit_gib"), limit_gib=snap.get("commit_limit_gib"))
@@ -676,6 +686,12 @@ class Manager:
                     "orientation": orientation,
                     "reference": None,
                 }
+                if reference is not None:
+                    job["reference"] = {
+                        "height": int(reference.shape[0]),
+                        "width": int(reference.shape[1]),
+                        "sha256": jobs.write_u8(jobs.child(job_dir, P.REFERENCE_FILE), reference),
+                    }
                 P.validate_job(job)
                 jobs.write_json(jobs.child(job_dir, P.JOB_FILE), job)
                 write_s = time.time() - t0

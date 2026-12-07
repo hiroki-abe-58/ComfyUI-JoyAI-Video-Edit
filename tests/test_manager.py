@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import hashlib
 import time
 
 import numpy as np
@@ -53,6 +54,22 @@ def test_unverified_profile_is_refused_before_the_worker(manager, make_rt, kw):
 def test_edit_without_load_is_refused(manager, make_rt):
     with pytest.raises(M.WorkerError, match="not loaded"):
         edit(manager, make_rt(), frames(1))
+
+
+def test_reference_roundtrip_and_cleanup(manager, make_rt):
+    from joyai_comfy.jobs import jobs_root
+
+    rt = make_rt()
+    manager.load(rt)
+    ref = frames(1, 96, 64)[0]
+    res, _ = edit(manager, rt, frames(2), reference=ref)
+    assert res["engine"]["reference_sha256"] == hashlib.sha256(ref.tobytes()).hexdigest()
+    assert not list(jobs_root(rt).glob("job-*"))
+    assert edit(manager, rt, frames(2))[0]["engine"]["reference_image"] is False
+    for bad in (frames(2), ref.astype(np.float32), ref[:, ::-1], np.zeros((63, 64, 3), dtype=np.uint8)):
+        with pytest.raises(ValueError, match="reference"):
+            edit(manager, rt, frames(2), reference=bad)
+    assert manager.state == M.READY
 
 
 def test_identity_change_restarts(manager, make_rt):

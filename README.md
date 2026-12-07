@@ -18,7 +18,9 @@ JD.com / jd-opensource, Xiaomi or Comfy Org.
 | Runtime profile | upstream "RTX 5090" profile: SageAttention 2.2.0, FP8 (img + txt, fast accumulation), low-VRAM placement, CUDA graphs |
 | Edit settings (fixed) | 840x480 landscape session, 2 inference steps, 8 temporal ids, raw prompt (no prompt enhancement), no reference image, detector gates off |
 | Input | IMAGE batch, RGB, landscape (width >= height), 1..600 frames |
-Settings outside this profile (portrait video, reference images, other step counts) are not exposed in v0.1.
+This branch additionally exposes an optional single `reference_image` for compatibility testing. Reference-conditioned
+inference and the 1.1 checkpoint remain unverified on hardware; the table describes the historical text-only result.
+Portrait video and other step counts remain unavailable.
 
 ## Requirements
 - Windows 11 with WSL2 and an RTX 5090 (32 GB). Other GPUs and Linux hosts were not tested.
@@ -50,6 +52,8 @@ The node pack itself has no Python dependencies beyond ComfyUI and never downloa
   `idle_unload_minutes` stops an idle worker.
 - **JoyAI Video Edit** - IMAGE batch + text instruction -> edited IMAGE batch, one 840x480 frame per input frame.
   Inputs are resized like the upstream server (bicubic, no crop). Returns a JSON report (timings, worker, memory).
+  Optional `reference_image`: connect one RGB image (e.g. core Load Image), with each side in 64..4096.
+  Leave it unconnected for existing text-only workflows. See [reference limitations](docs/LIMITS.md).
 - **JoyAI Unload** - stops the worker and frees GPU and host memory.
 
 ## Lifecycle

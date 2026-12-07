@@ -35,6 +35,9 @@ def workflow(a) -> dict:
         "4": {"class_type": "JoyAIVideoEdit", "inputs": {"runtime": ["3", 0], "images": ["2", 0], "prompt": a.prompt, "seed": a.seed}},
         "5": {"class_type": "SaveImage", "inputs": {"images": ["4", 0], "filename_prefix": a.prefix}},
     }
+    if a.reference:
+        wf["7"] = {"class_type": "LoadImage", "inputs": {"image": a.reference}}
+        wf["4"]["inputs"]["reference_image"] = ["7", 0]
     if a.unload:
         wf["6"] = {"class_type": "JoyAIUnload", "inputs": {"runtime": ["3", 0], "trigger": ["4", 1]}}  # after the edit report
     return wf
@@ -45,6 +48,7 @@ def main() -> int:
     ap.add_argument("--url", required=True, help="base URL of a dedicated test ComfyUI (not your everyday instance)")
     ap.add_argument("--runtime", required=True)
     ap.add_argument("--video", required=True)
+    ap.add_argument("--reference", default=None, help="single RGB reference image in the test ComfyUI/input directory")
     ap.add_argument("--prompt", required=True)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--prefix", default="joyai_e2e")

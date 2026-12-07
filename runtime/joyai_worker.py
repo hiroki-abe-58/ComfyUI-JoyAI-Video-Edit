@@ -406,7 +406,10 @@ class Worker:
             self.job_dir = job_dir
             self.frames_done = 0
             frames = self._read_frames(job_dir / P.INPUT_FILE, job["frames"], job["height"], job["width"], job["input_sha256"])
-            ref = None  # v0.1: reference images are refused by the protocol
+            ref = None
+            if job.get("reference") is not None:
+                desc = job["reference"]
+                ref = self._read_frames(job_dir / P.REFERENCE_FILE, 1, desc["height"], desc["width"], desc["sha256"])[0]
             read_s = time.time() - t0
             self.proto.send("accepted", request_id=rid, job_id=job_id)  # from here on the job is never re-sent
             out, info = self.engine.run(

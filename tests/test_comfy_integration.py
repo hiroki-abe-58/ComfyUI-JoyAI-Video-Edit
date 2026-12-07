@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import shutil
@@ -56,7 +57,7 @@ def test_nodes_registered_as_v3(comfy):
     assert info["required"]["runtime"][1]["options"] == ["fake-runtime"]
     edit = m["JoyAIVideoEdit"].INPUT_TYPES()
     assert set(edit["required"]) == {"runtime", "images", "prompt", "seed"}  # v0.1: no unverified knobs
-    assert not edit.get("optional")
+    assert set(edit["optional"]) == {"reference_image"}
     assert m["JoyAIUnload"].OUTPUT_NODE
 
 
@@ -114,4 +115,26 @@ def test_unverified_inputs_are_ignored_not_honoured(comfy):
     import inspect
 
     params = set(inspect.signature(m["JoyAIVideoEdit"].execute).parameters)
-    assert params == {"runtime", "images", "prompt", "seed"}
+    assert params == {"runtime", "images", "prompt", "seed", "reference_image"}
+
+
+def test_reference_pixels_reach_engine_and_do_not_leak_to_next_job(comfy):
+    import torch
+
+    m = comfy["nodes"].NODE_CLASS_MAPPINGS
+    handle = m["JoyAIRuntimeLoader"].execute(runtime="fake-runtime", idle_unload_minutes=0).result[0]
+    ref = frames(1, 96, 64)  # portrait reference is independent of landscape video
+    args = dict(runtime=handle, images=torch.zeros(2, 64, 96, 3), prompt="replace character", seed=42)
+    try:
+        out = m["JoyAIVideoEdit"].execute(**args, reference_image=torch.from_numpy(ref).float() / 255).result
+        report = json.loads(out[1])
+        assert report["reference_image"] is True
+        assert report["engine"]["reference_shape"] == [96, 64, 3]
+        assert report["engine"]["reference_sha256"] == hashlib.sha256(ref.tobytes()).hexdigest()
+        for bad in (torch.zeros(2, 64, 64, 3), torch.zeros(1, 64, 64, 4), torch.full((1, 64, 64, 3), float("nan"))):
+            with pytest.raises(ValueError):
+                m["JoyAIVideoEdit"].execute(**args, reference_image=bad)
+        out = m["JoyAIVideoEdit"].execute(**args).result
+        assert json.loads(out[1])["engine"]["reference_image"] is False
+    finally:
+        m["JoyAIUnload"].execute()
