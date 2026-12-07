@@ -652,7 +652,9 @@ class Manager:
                 raise WorkerError(f"worker stopped unexpectedly ({why}); run the JoyAI Runtime node again")
             if reference is not None:
                 if (
-                    reference.ndim != 3 or reference.shape[-1] != 3 or reference.dtype != np.uint8
+                    reference.ndim != 3
+                    or reference.shape[-1] != 3
+                    or reference.dtype != np.uint8
                     or not reference.flags["C_CONTIGUOUS"]
                     or not all(P.MIN_SIDE <= side <= P.MAX_SIDE for side in reference.shape[:2])
                 ):
