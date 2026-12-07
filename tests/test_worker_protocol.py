@@ -140,7 +140,7 @@ def test_edit_happy_path(w):
     assert res["type"] == "result"
 
 
-@pytest.mark.parametrize("damage", [None, "missing", "short", "hash"])
+@pytest.mark.parametrize("damage", [None, "missing", "short", "oversize", "hash", "symlink"])
 def test_reference_file_verified_before_acceptance(w, damage):
     ref = frames(1, 96, 64)
     path = w.job(reference={"height": 96, "width": 64, "sha256": hashlib.sha256(ref.tobytes()).hexdigest()})
@@ -150,7 +150,17 @@ def test_reference_file_verified_before_acceptance(w, damage):
             data = data[:-1]
         elif damage == "hash":
             data = bytes([data[0] ^ 1]) + data[1:]
-        (path.parent / "reference.u8").write_bytes(data)
+        elif damage == "oversize":
+            data += b"x"
+        if damage == "symlink":
+            target = w.root / "external-reference.u8"
+            target.write_bytes(data)
+            try:
+                (path.parent / "reference.u8").symlink_to(target)
+            except OSError as exc:
+                pytest.skip(f"symlink creation unavailable: {exc}")
+        else:
+            (path.parent / "reference.u8").write_bytes(data)
     rid = w.rid()
     w.send({"v": 1, "type": "edit", "request_id": rid, "job": str(path)})
     first = w.until(lambda m: m.get("request_id") == rid)

@@ -209,6 +209,25 @@ def test_admission_refuses_start(manager, make_rt, monkeypatch):
     assert manager._worker is None
 
 
+def test_reference_memory_can_refuse_job_before_files_are_created(manager, make_rt, monkeypatch):
+    from joyai_comfy.jobs import jobs_root
+
+    rt = make_rt(memory_guard={"enabled": True})
+    state = {"commit": 20.0}
+    monkeypatch.setattr(memory, "snapshot", snap_of(state))
+    manager.load(rt)
+    f = frames(1, 64, 96)
+    ref = np.zeros((1024, 1024, 3), dtype=np.uint8)
+    baseline = memory.job_estimate_gib(1, 64, 96, rt.height, rt.width)
+    extra = 4 * ref.nbytes / 1024**3
+    state["commit"] = 90 - rt.memory_guard["margin_gib"] - rt.memory_guard["job_factor"] * (baseline + extra / 2)
+    with pytest.raises(M.AdmissionRefused):
+        edit(manager, rt, f, reference=ref)
+    assert not list(jobs_root(rt).glob("job-*"))
+    assert manager.state == M.READY
+    assert edit(manager, rt, f)[0]["engine"]["reference_image"] is False
+
+
 def test_admission_refuses_unmeasurable(manager, make_rt, monkeypatch):
     rt = make_rt(memory_guard={"enabled": True})
     monkeypatch.setattr(memory, "snapshot", lambda: {"measurable": False, "t": time.monotonic()})
